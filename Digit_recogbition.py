@@ -137,15 +137,19 @@ preprocess = preprocesses
 
 # Custom real-world image preprocessing (MNIST-style normalization)
 
-def preprocess_custom_image(image_path):
+def preprocess_custom_image(image_source):
     """
-    Converts any user image (photo on paper, Paint drawing, PNG/JPG) into
+    Converts any user image (path, file-like object, or PIL Image) into
     a centered 28x28 white-on-black MNIST-compatible array.
     """
-    if not os.path.exists(image_path):
-        raise FileNotFoundError(f"Image not found: {image_path}")
-
-    img = Image.open(image_path).convert("L")
+    if isinstance(image_source, Image.Image):
+        img = image_source.convert("L")
+    elif isinstance(image_source, (str, os.PathLike)):
+        if not os.path.exists(image_source):
+            raise FileNotFoundError(f"Image not found: {image_source}")
+        img = Image.open(image_source).convert("L")
+    else:
+        img = Image.open(image_source).convert("L")
     arr = np.array(img, dtype=np.float32)
 
     # 1. Detect background brightness from image borders; invert if light background
